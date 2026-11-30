@@ -61,6 +61,17 @@ impl fmt::Debug for SolPath {
     }
 }
 
+impl<T> From<T> for SolPath
+where
+    T: Into<SolIdent>,
+{
+    fn from(value: T) -> Self {
+        let mut segments = Punctuated::new();
+        segments.push_value(value.into());
+        Self(segments)
+    }
+}
+
 impl FromIterator<SolIdent> for SolPath {
     fn from_iter<T: IntoIterator<Item = SolIdent>>(iter: T) -> Self {
         Self(iter.into_iter().collect())
