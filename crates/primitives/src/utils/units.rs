@@ -244,6 +244,11 @@ impl ParseUnits {
         let exponent = unit.get() as usize;
 
         let mut amount = amount.to_string();
+        // Underscores are digit separators that `from_str_radix` ignores. Strip them here so they
+        // are not counted as decimal digits in `dec_len`, which would otherwise shrink the
+        // `10^(exponent - dec_len)` multiplier (and misalign decimal truncation) and silently
+        // produce a wrong result for separators in the fractional part (e.g. `"1.0_0"`).
+        amount.retain(|c| c != '_');
         let negative = amount.starts_with('-');
         let dec_len = if let Some(di) = amount.find('.') {
             amount.remove(di);
@@ -826,6 +831,28 @@ mod tests {
 
         // Signed: `10^76 < I256::MAX < 6 * 10^76`, so `-6 * 10^76` overflows `I256`.
         assert!(parse_units("-6", 76).is_err(), "signed mantissa*10^n overflow must be Err");
+    }
+
+    #[test]
+    fn test_parse_units_fractional_underscore() {
+        // Underscores are digit separators (ignored by `from_str_radix`) and are a supported
+        // input format (see `test_parse_units` "underscore"). An underscore in the *fractional*
+        // part must not change the parsed value: it is not a decimal digit and must not shrink
+        // the `10^(exponent - dec_len)` multiplier.
+        let plain: U256 = parse_units("1.00", 3).unwrap().into();
+        let underscored: U256 = parse_units("1.0_0", 3).unwrap().into();
+        assert_eq!(underscored, plain, "fractional underscore changed the value");
+        assert_eq!(underscored, U256::from(1000u64));
+
+        let n: U256 = parse_units("1.2_3", 5).unwrap().into();
+        assert_eq!(n, U256::from(123000u64), "fractional underscore, unsigned");
+
+        let n: I256 = parse_units("-1.2_3", 5).unwrap().into();
+        assert_eq!(n, I256::try_from(-123000).unwrap(), "fractional underscore, signed");
+
+        // Separators must also not corrupt decimal truncation when `dec_len > exponent`.
+        let n: U256 = parse_units("1.2_3_4", 2).unwrap().into();
+        assert_eq!(n, U256::from(123u64), "fractional underscore with truncation");
     }
 
     #[test]
