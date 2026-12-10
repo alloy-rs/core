@@ -256,9 +256,39 @@ where
                 f(input, hash);
             }
         } else if #[cfg(all(feature = "asm-keccak", not(miri)))] {
-            keccak_asm::Keccak256::digest_batch(inputs, |input, hash| {
-                f(input, B256::new(hash.into()))
-            });
+            const CHUNK: usize = 32;
+            let mut iter = inputs.into_iter();
+            let mut items: [Option<I::Item>; CHUNK] = [const { None }; CHUNK];
+            let mut slices: [&[u8]; CHUNK] = [&[]; CHUNK];
+            let mut out = [Default::default(); CHUNK];
+
+            loop {
+                let mut count = 0;
+                for slot in &mut items {
+                    let Some(item) = iter.next() else { break };
+                    *slot = Some(item);
+                    count += 1;
+                }
+                if count == 0 {
+                    break;
+                }
+                for i in 0..count {
+                    // SAFETY: `items[..count]` are `Some` and remain in place while
+                    // `digest_batch` reads `slices[..count]`.
+                    let ptr: *const [u8] =
+                        unsafe { items[i].as_ref().unwrap_unchecked().as_ref() };
+                    slices[i] = unsafe { &*ptr };
+                }
+                keccak_asm::Keccak256::digest_batch(&slices[..count], &mut out[..count]);
+                for i in 0..count {
+                    // SAFETY: `items[i]` is `Some` and `slices[i]` is no longer used.
+                    let item = unsafe { items[i].take().unwrap_unchecked() };
+                    f(item, B256::new(out[i].into()));
+                }
+                if count < CHUNK {
+                    break;
+                }
+            }
         } else {
             for input in inputs {
                 let hash = keccak256_impl(input.as_ref());
