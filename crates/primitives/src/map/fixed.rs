@@ -82,7 +82,8 @@ type FbHasherInner = foldhash::fast::FoldHasher<'static>;
 
 /// [`BuildHasher`] optimized for hashing [fixed-size byte arrays](FixedBytes).
 ///
-/// **NOTE:** this hasher accepts only `N`-length byte arrays! It is invalid to hash anything else.
+/// **NOTE:** this hasher is meant for `N`-length byte arrays. Other inputs are hashed through the
+/// generic, slower path.
 #[derive(Clone, Default)]
 pub struct FbBuildHasher<const N: usize> {
     inner: FbBuildHasherInner,
@@ -106,7 +107,8 @@ impl<const N: usize> BuildHasher for FbBuildHasher<N> {
 
 /// [`Hasher`] optimized for hashing [fixed-size byte arrays](FixedBytes).
 ///
-/// **NOTE:** this hasher accepts only `N`-length byte arrays! It is invalid to hash anything else.
+/// **NOTE:** this hasher is meant for `N`-length byte arrays. Other inputs are hashed through the
+/// generic, slower path.
 #[derive(Clone)]
 pub struct FbHasher<const N: usize> {
     inner: FbHasherInner,
@@ -137,10 +139,9 @@ impl<const N: usize> Hasher for FbHasher<N> {
 
     #[inline]
     fn write(&mut self, bytes: &[u8]) {
-        // SAFETY: Precondition.
-        unsafe { core::hint::assert_unchecked(bytes.len() == N) };
-        // Avoid slice overhead for short fixed-size inputs.
-        if N > 32 {
+        // `write` is safe and can be called with any slice, so only take the unrolled path when the
+        // length matches. Avoid slice overhead for short fixed-size inputs.
+        if N > 32 || bytes.len() != N {
             self.inner.write(bytes);
         } else {
             write_bytes_unrolled(&mut self.inner, bytes);
@@ -215,6 +216,23 @@ mod tests {
                                 32, 47, 48, 49, 63, 64, 127, 128, 256, 512, 1024, 2048, 4096] {
             let _ = hash_zero::<N>();
         });
+    }
+
+    #[test]
+    fn fb_hasher_write_any_length() {
+        // `Hasher::write` is safe, so any slice length must be handled without UB.
+        fn check<const N: usize>() {
+            let bytes = [0xab; 2 * 64 + 9];
+            for len in 0..=2 * N + 9 {
+                let mut hasher = FbHasher::<N>::default();
+                hasher.write(&bytes[..len]);
+                let _ = hasher.finish();
+            }
+        }
+        check::<4>();
+        check::<20>();
+        check::<32>();
+        check::<64>();
     }
 
     #[test]
