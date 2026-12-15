@@ -165,9 +165,11 @@ map = ["dep:hashbrown", "dep:foldhash"]
 map-hashbrown = ["map"]
 map-indexmap = ["map", "dep:indexmap"]
 map-foldhash = ["map", "dep:foldhash"]
-fixed-hash = ["map-foldhash"]
+map-fixed-hash = ["map-foldhash"]
 map-rapidhash = ["map", "dep:rapidhash"]
 map-fxhash = ["map", "dep:rustc-hash"]
+# Compatibility alias for v1.8.0.
+fixed-hash = ["map-fixed-hash"]
 
 getrandom = ["dep:getrandom"]
 k256 = ["dep:k256"]

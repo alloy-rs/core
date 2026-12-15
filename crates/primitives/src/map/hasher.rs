@@ -36,7 +36,7 @@ pub use rapidhash;
 
 // Default hasher.
 cfg_if! {
-    if #[cfg(feature = "fixed-hash")] {
+    if #[cfg(feature = "map-fixed-hash")] {
         type DefaultHashBuilderInner = foldhash::fast::FixedState;
     } else if #[cfg(feature = "map-foldhash")] {
         type DefaultHashBuilderInner = foldhash::fast::RandomState;
