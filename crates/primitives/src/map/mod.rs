@@ -18,11 +18,13 @@
 //! resistance should enable the "rand" feature so that the hasher is initialized using a random
 //! seed.
 //!
-//! Building with `--cfg alloy_fixed_hash` (for example through `RUSTFLAGS`) replaces foldhash's
-//! randomly seeded state with a fixed seed, in both [`DefaultHashBuilder`] and [`FbBuildHasher`],
-//! so that hashing and iteration order are identical across runs and processes. It requires the
-//! "map-foldhash" feature. This is meant for fuzzing and deterministic testing, as it removes
-//! HashDoS resistance.
+//! The `fixed-hash` feature enables `map-foldhash` and uses a fixed seed for both
+//! [`DefaultHashBuilder`] and [`FbBuildHasher`], even when `rand` is enabled. This makes hashing
+//! and iteration order reproducible across runs for fuzzing and deterministic tests.
+//!
+//! **Warning:** Fixed seeds remove HashDoS resistance. Cargo unifies features, so enabling
+//! `fixed-hash` affects other users of the same crate in the build, including with
+//! `--all-features`.
 //!
 //! Note that using the types provided in this module may require using different APIs than the
 //! standard library as they might not be generic over the hasher state, such as using
@@ -32,9 +34,6 @@
 //! [`Selector`]: crate::Selector
 //! [`Address`]: crate::Address
 //! [`B256`]: crate::B256
-
-#[cfg(all(alloy_fixed_hash, not(feature = "map-foldhash")))]
-compile_error!("`alloy_fixed_hash` requires the `map-foldhash` feature");
 
 use cfg_if::cfg_if;
 
@@ -128,6 +127,17 @@ pub mod rayon {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(feature = "fixed-hash")]
+    #[test]
+    fn fixed_hash_is_reproducible() {
+        use core::hash::BuildHasher;
+
+        let hash = || DefaultHashBuilder::default().hash_one(42u64);
+        let fb_hash = || FbBuildHasher::<32>::default().hash_one(crate::B256::ZERO);
+        assert_eq!(hash(), hash());
+        assert_eq!(fb_hash(), fb_hash());
+    }
 
     #[test]
     fn default_hasher_builder_traits() {

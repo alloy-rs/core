@@ -200,16 +200,17 @@ fn ret_tuple_param() {
     }
 
     let data = vec![24, 42].abi_encode_sequence();
-    let balanceOfTupleReturn { _0, _1 } = balanceOfTupleCall::abi_decode_returns(&data).unwrap();
+    let balanceOfTupleReturn { _0: first, _1: second } =
+        balanceOfTupleCall::abi_decode_returns(&data).unwrap();
 
-    assert_eq!(_0, U256::from(24));
-    assert_eq!(_1, U256::from(42));
+    assert_eq!(first, U256::from(24));
+    assert_eq!(second, U256::from(42));
 
-    let balanceOfTupleNamedReturn { bal, _1 } =
+    let balanceOfTupleNamedReturn { bal, _1: second } =
         balanceOfTupleNamedCall::abi_decode_returns(&data).unwrap();
 
     assert_eq!(bal, U256::from(24));
-    assert_eq!(_1, U256::from(42));
+    assert_eq!(second, U256::from(42));
 
     let data = vec![24, 42, 69].abi_encode_sequence();
     let balanceOfDoubleTupleReturn { _0: (u1, u2), _1: u3 } =
