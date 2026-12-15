@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [primitives] Replace alloy_fixed_hash cfg with fixed-hash feature ([#1314](https://github.com/alloy-rs/core/issues/1314))
 - [sol-macro] Emit internalType in #[sol(abi)] ABIs ([#1244](https://github.com/alloy-rs/core/issues/1244))
 
+### Miscellaneous Tasks
+
+- Release 1.8.0
+
 ## [1.7.3](https://github.com/alloy-rs/core/releases/tag/v1.7.3) - 2026-09-10
 
 ### Miscellaneous Tasks

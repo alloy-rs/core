@@ -5,11 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.1](https://github.com/alloy-rs/core/releases/tag/v1.8.1) - 2026-12-15
+
+### Features
+
+- [primitives] Prefix fixed-hash with map- ([#1315](https://github.com/alloy-rs/core/issues/1315))
+
 ## [1.8.0](https://github.com/alloy-rs/core/releases/tag/v1.8.0) - 2026-12-15
 
 ### Features
 
 - [primitives] Replace alloy_fixed_hash cfg with fixed-hash feature ([#1314](https://github.com/alloy-rs/core/issues/1314))
+
+### Miscellaneous Tasks
+
+- Release 1.8.0
 
 ## [1.7.3](https://github.com/alloy-rs/core/releases/tag/v1.7.3) - 2026-09-10
 

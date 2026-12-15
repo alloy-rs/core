@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [json-abi] Preserve named tuple components in signature roundtrips ([#1281](https://github.com/alloy-rs/core/issues/1281))
 - [json-abi] Render external function types in Solidity output ([#1277](https://github.com/alloy-rs/core/issues/1277))
 
+### Miscellaneous Tasks
+
+- Release 1.8.0
+
 ### Performance
 
 - [json-abi] Deserialize items without buffering ([#1229](https://github.com/alloy-rs/core/issues/1229))

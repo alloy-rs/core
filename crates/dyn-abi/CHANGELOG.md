@@ -30,6 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [dyn-abi] Decode inputs with config ([#1221](https://github.com/alloy-rs/core/issues/1221))
 - [dyn-abi] Validate decoded scalar words ([#1220](https://github.com/alloy-rs/core/issues/1220))
 
+### Miscellaneous Tasks
+
+- Release 1.8.0
+
 ### Performance
 
 - [dyn-abi] Encode values without recomputing sizes ([#1237](https://github.com/alloy-rs/core/issues/1237))

@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [json-abi] Preserve named tuple components in signature roundtrips ([#1281](https://github.com/alloy-rs/core/issues/1281))
 - [sol-type-parser] Bound combined array and tuple nesting ([#1188](https://github.com/alloy-rs/core/issues/1188))
 
+### Miscellaneous Tasks
+
+- Release 1.8.0
+
 ### Performance
 
 - [sol-type-parser] Add fast paths to type specifier parsing ([#1239](https://github.com/alloy-rs/core/issues/1239))

@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [deps] Bump syn to 3.0 ([#1295](https://github.com/alloy-rs/core/issues/1295))
 
+### Miscellaneous Tasks
+
+- Release 1.8.0
+
 ## [1.7.3](https://github.com/alloy-rs/core/releases/tag/v1.7.3) - 2026-09-10
 
 ### Miscellaneous Tasks

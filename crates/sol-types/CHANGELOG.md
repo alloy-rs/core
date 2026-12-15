@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [sol-macro] Emit internalType in #[sol(abi)] ABIs ([#1244](https://github.com/alloy-rs/core/issues/1244))
 - [dyn-abi] Decode inputs with config ([#1221](https://github.com/alloy-rs/core/issues/1221))
 
+### Miscellaneous Tasks
+
+- Release 1.8.0
+
 ### Performance
 
 - [sol-macro] Override abi_encode on generated call and error enums ([#1245](https://github.com/alloy-rs/core/issues/1245))

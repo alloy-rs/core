@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [dyn-abi] Reject malformed EIP-712 encodeType strings ([#1250](https://github.com/alloy-rs/core/issues/1250))
 
+### Miscellaneous Tasks
+
+- Release 1.8.0
+
 ## [1.7.3](https://github.com/alloy-rs/core/releases/tag/v1.7.3) - 2026-09-10
 
 ### Miscellaneous Tasks
