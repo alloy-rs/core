@@ -74,9 +74,9 @@ fb_alias_maps! {
     }
 }
 
-#[cfg(feature = "fixed_hash")]
+#[cfg(feature = "fixed-hash")]
 type FbBuildHasherInner = foldhash::fast::FixedState;
-#[cfg(not(feature = "fixed_hash"))]
+#[cfg(not(feature = "fixed-hash"))]
 type FbBuildHasherInner = foldhash::fast::RandomState;
 type FbHasherInner = foldhash::fast::FoldHasher<'static>;
 

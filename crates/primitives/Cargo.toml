@@ -165,7 +165,7 @@ map = ["dep:hashbrown", "dep:foldhash"]
 map-hashbrown = ["map"]
 map-indexmap = ["map", "dep:indexmap"]
 map-foldhash = ["map", "dep:foldhash"]
-fixed_hash = ["map-foldhash"]
+fixed-hash = ["map-foldhash"]
 map-rapidhash = ["map", "dep:rapidhash"]
 map-fxhash = ["map", "dep:rustc-hash"]
 
