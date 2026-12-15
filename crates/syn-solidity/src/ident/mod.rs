@@ -209,6 +209,15 @@ mod tests {
     }
 
     #[test]
+    fn ident_path_from_ident() {
+        assert_eq!(SolPath::from("a"), sol_path!["a"]);
+        let sol_ident = SolIdent::from("b");
+        assert_eq!(SolPath::from(sol_ident), sol_path!["b"]);
+        let ident = syn::Ident::new("c", Span::call_site());
+        assert_eq!(SolPath::from(ident), sol_path!["c"]);
+    }
+
+    #[test]
     fn ident_path_trailing() {
         let _e = syn::parse_str::<SolPath>("a.b.").unwrap_err();
     }

@@ -1,7 +1,7 @@
 //! [`Type`] expansion.
 
 use super::ExpCtxt;
-use ast::{Item, Parameters, SolIdent, Spanned, Type, TypeArray};
+use ast::{Item, Parameters, SolIdent, SolPath, Spanned, Type, TypeArray};
 use proc_macro_error3::{abort, emit_error};
 use proc_macro2::{Ident, Literal, Span, TokenStream};
 use quote::{ToTokens, quote_spanned};
@@ -390,7 +390,7 @@ impl<'a> ArraySizeEvaluator<'a> {
                 self.eval_binop(bin.op, lhs, rhs)
             }
             ast::Expr::Ident(ident) => {
-                let name = ast::sol_path![ident.clone()];
+                let name = SolPath::from(ident.clone());
                 let Some(item) = self.cx.try_item(&name) else {
                     eprintln!("{}", std::backtrace::Backtrace::force_capture());
                     eprintln!("{:#?}", self.cx.all_items);

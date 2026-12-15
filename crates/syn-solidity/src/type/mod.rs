@@ -1,4 +1,4 @@
-use crate::{SolPath, Spanned, kw, sol_path};
+use crate::{SolPath, Spanned, kw};
 use proc_macro2::Span;
 use std::{
     fmt,
@@ -211,7 +211,7 @@ impl Spanned for Type {
 
 impl Type {
     pub fn custom(ident: Ident) -> Self {
-        Self::Custom(sol_path![ident])
+        Self::Custom(SolPath::from(ident))
     }
 
     pub fn peek(lookahead: &Lookahead1<'_>) -> bool {
