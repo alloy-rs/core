@@ -5,11 +5,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0](https://github.com/alloy-rs/core/releases/tag/v1.8.0) - 2026-12-15
+
+### Bug Fixes
+
+- [primitives] Make Uint flatten impls sound ([#1300](https://github.com/alloy-rs/core/issues/1300))
+- [primitives] Reject extra FixedBytes elements ([#1299](https://github.com/alloy-rs/core/issues/1299))
+- [primitives] Reject invalid scalars in compact signatures ([#1280](https://github.com/alloy-rs/core/issues/1280))
+- [primitives] Parse signed zero at the maximum unit ([#1279](https://github.com/alloy-rs/core/issues/1279))
+- [primitives] Honor signed decimal formatting width ([#1276](https://github.com/alloy-rs/core/issues/1276))
+- [primitives] Respect signed width in hex parsing ([#1272](https://github.com/alloy-rs/core/issues/1272))
+- [primitives] Validate signed base conversion range ([#1271](https://github.com/alloy-rs/core/issues/1271))
+- [primitives] Convert narrow signed values to unsigned primitives ([#1270](https://github.com/alloy-rs/core/issues/1270))
+- [primitives] Check signed range when converting negative i128 ([#1269](https://github.com/alloy-rs/core/issues/1269))
+- [primitives] Cap Bytes seq preallocation ([#1257](https://github.com/alloy-rs/core/issues/1257))
+
+### Features
+
+- [primitives] Replace alloy_fixed_hash cfg with fixed-hash feature ([#1314](https://github.com/alloy-rs/core/issues/1314))
+- [primitives] Implement BufMut for Keccak256 ([#1291](https://github.com/alloy-rs/core/issues/1291))
+- [primitives] Add alloy_fixed_hash cfg for deterministic map hashing ([#1253](https://github.com/alloy-rs/core/issues/1253))
+
+### Miscellaneous Tasks
+
+- [primitives] Drop paste dependency ([#1297](https://github.com/alloy-rs/core/issues/1297))
+
+### Performance
+
+- [primitives] Deserialize human-readable `Log` without `serde(flatten)` ([#1228](https://github.com/alloy-rs/core/issues/1228))
+
 ## [1.7.3](https://github.com/alloy-rs/core/releases/tag/v1.7.3) - 2026-09-10
 
 ### Bug Fixes
 
 - [primitives] Use BITS in Signed overflowing_shl/shr overflow check ([#1174](https://github.com/alloy-rs/core/issues/1174))
+
+### Miscellaneous Tasks
+
+- Release 1.7.3
 
 ## [1.7.2](https://github.com/alloy-rs/core/releases/tag/v1.7.2) - 2026-09-03
 
@@ -474,44 +507,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.8.13](https://github.com/alloy-rs/core/releases/tag/v0.8.13) - 2024-11-26
 
-### Miscellaneous Tasks
-
-- Release 0.8.13 ([#813](https://github.com/alloy-rs/core/issues/813))
-
-### Other
-
-- Make Signature::new a const fn ([#810](https://github.com/alloy-rs/core/issues/810))
-
-## [0.8.12](https://github.com/alloy-rs/core/releases/tag/v0.8.12) - 2024-11-12
-
 ### Bug Fixes
 
 - `Sealed::hash` serde ([#805](https://github.com/alloy-rs/core/issues/805))
-
-### Features
-
-- Add `AsRef` impl and `hash` method to `Sealed` ([#804](https://github.com/alloy-rs/core/issues/804))
-
-### Miscellaneous Tasks
-
-- Release 0.8.12 ([#806](https://github.com/alloy-rs/core/issues/806))
-
-## [0.8.11](https://github.com/alloy-rs/core/releases/tag/v0.8.11) - 2024-11-05
-
-### Bug Fixes
-
 - [serde] Add alias `v` for `yParity` ([#801](https://github.com/alloy-rs/core/issues/801))
 
 ### Features
 
+- Add `AsRef` impl and `hash` method to `Sealed` ([#804](https://github.com/alloy-rs/core/issues/804))
 - Add has_eip155_value convenience function to signature ([#791](https://github.com/alloy-rs/core/issues/791))
 
 ### Miscellaneous Tasks
 
+- Release 0.8.13 ([#813](https://github.com/alloy-rs/core/issues/813))
+- Release 0.8.12 ([#806](https://github.com/alloy-rs/core/issues/806))
 - Release 0.8.11 ([#803](https://github.com/alloy-rs/core/issues/803))
 
 ### Other
 
+- Make Signature::new a const fn ([#810](https://github.com/alloy-rs/core/issues/810))
 - Revert "chore: replace Signature with PrimitiveSignature" ([#800](https://github.com/alloy-rs/core/issues/800))
 
 ### Performance

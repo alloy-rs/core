@@ -5,11 +5,47 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0](https://github.com/alloy-rs/core/releases/tag/v1.8.0) - 2026-12-15
+
+### Bug Fixes
+
+- [sol-types] Omit padding for empty event topic members ([#1278](https://github.com/alloy-rs/core/issues/1278))
+- [dyn-abi] Check combined numeric exponents ([#1275](https://github.com/alloy-rs/core/issues/1275))
+- [dyn-abi] Accept zero with large scientific exponents ([#1274](https://github.com/alloy-rs/core/issues/1274))
+- Sort EIP-712 dependencies by type name ([#1273](https://github.com/alloy-rs/core/issues/1273))
+- [dyn-abi] Limit struct metadata copied by EIP-712 coercion ([#1258](https://github.com/alloy-rs/core/issues/1258))
+- [dyn-abi] Charge fixed arrays and tuples against the decoder memory limit ([#1259](https://github.com/alloy-rs/core/issues/1259))
+- [dyn-abi] Reject malformed EIP-712 encodeType strings ([#1250](https://github.com/alloy-rs/core/issues/1250))
+- Sign-extend intN[] and right-pad bytesN[] in packed encoding ([#1215](https://github.com/alloy-rs/core/issues/1215))
+- [dyn-abi] Error on tuple values in EIP-712 encoding ([#1206](https://github.com/alloy-rs/core/issues/1206))
+- [dyn-abi] Don't panic on invalid EIP-712 struct names ([#1202](https://github.com/alloy-rs/core/issues/1202))
+- [dyn-abi] Require EIP-712 property names to be identifiers ([#1203](https://github.com/alloy-rs/core/issues/1203))
+- [dyn-abi] Avoid quadratic EIP-712 type traversal ([#1200](https://github.com/alloy-rs/core/issues/1200))
+- [dyn-abi] Bound EIP-712 type expansion ([#1190](https://github.com/alloy-rs/core/issues/1190))
+- [dyn-abi] Bound EIP-712 type traversal depth ([#1189](https://github.com/alloy-rs/core/issues/1189))
+- [dyn-abi] Reject out-of-range negative signed integer coercions ([#1144](https://github.com/alloy-rs/core/issues/1144))
+
+### Features
+
+- [dyn-abi] Decode inputs with config ([#1221](https://github.com/alloy-rs/core/issues/1221))
+- [dyn-abi] Validate decoded scalar words ([#1220](https://github.com/alloy-rs/core/issues/1220))
+
+### Performance
+
+- [dyn-abi] Encode values without recomputing sizes ([#1237](https://github.com/alloy-rs/core/issues/1237))
+- [dyn-abi] Scan digits over bytes in coerce_str ([#1238](https://github.com/alloy-rs/core/issues/1238))
+- [dyn-abi] Compute each EIP-712 type hash once per hashing call ([#1236](https://github.com/alloy-rs/core/issues/1236))
+- [dyn-abi] Decode directly into DynSolValue ([#1241](https://github.com/alloy-rs/core/issues/1241))
+
 ## [1.7.3](https://github.com/alloy-rs/core/releases/tag/v1.7.3) - 2026-09-10
 
 ### Bug Fixes
 
 - Allow non atomic targets ([#1184](https://github.com/alloy-rs/core/issues/1184))
+
+### Miscellaneous Tasks
+
+- Release 1.7.3
 
 ## [1.7.2](https://github.com/alloy-rs/core/releases/tag/v1.7.2) - 2026-09-03
 
@@ -367,17 +403,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Miscellaneous Tasks
 
 - Release 0.8.13 ([#813](https://github.com/alloy-rs/core/issues/813))
-
-## [0.8.12](https://github.com/alloy-rs/core/releases/tag/v0.8.12) - 2024-11-12
-
-### Miscellaneous Tasks
-
 - Release 0.8.12 ([#806](https://github.com/alloy-rs/core/issues/806))
-
-## [0.8.11](https://github.com/alloy-rs/core/releases/tag/v0.8.11) - 2024-11-05
-
-### Miscellaneous Tasks
-
 - Release 0.8.11 ([#803](https://github.com/alloy-rs/core/issues/803))
 
 ## [0.8.10](https://github.com/alloy-rs/core/releases/tag/v0.8.10) - 2024-10-28

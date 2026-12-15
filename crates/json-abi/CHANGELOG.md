@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0](https://github.com/alloy-rs/core/releases/tag/v1.8.0) - 2026-12-15
+
+### Bug Fixes
+
+- [json-abi] Preserve named tuple components in signature roundtrips ([#1281](https://github.com/alloy-rs/core/issues/1281))
+- [json-abi] Render external function types in Solidity output ([#1277](https://github.com/alloy-rs/core/issues/1277))
+
+### Performance
+
+- [json-abi] Deserialize items without buffering ([#1229](https://github.com/alloy-rs/core/issues/1229))
+
+## [1.7.3](https://github.com/alloy-rs/core/releases/tag/v1.7.3) - 2026-09-10
+
+### Miscellaneous Tasks
+
+- Release 1.7.3
+
 ## [1.7.2](https://github.com/alloy-rs/core/releases/tag/v1.7.2) - 2026-09-03
 
 ### Miscellaneous Tasks
@@ -264,24 +281,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.8.13](https://github.com/alloy-rs/core/releases/tag/v0.8.13) - 2024-11-26
 
-### Miscellaneous Tasks
-
-- Release 0.8.13 ([#813](https://github.com/alloy-rs/core/issues/813))
-
-## [0.8.12](https://github.com/alloy-rs/core/releases/tag/v0.8.12) - 2024-11-12
-
-### Miscellaneous Tasks
-
-- Release 0.8.12 ([#806](https://github.com/alloy-rs/core/issues/806))
-
-## [0.8.11](https://github.com/alloy-rs/core/releases/tag/v0.8.11) - 2024-11-05
-
 ### Features
 
 - [json-abi] Add `AbiItem::json_type` ([#797](https://github.com/alloy-rs/core/issues/797))
 
 ### Miscellaneous Tasks
 
+- Release 0.8.13 ([#813](https://github.com/alloy-rs/core/issues/813))
+- Release 0.8.12 ([#806](https://github.com/alloy-rs/core/issues/806))
 - Release 0.8.11 ([#803](https://github.com/alloy-rs/core/issues/803))
 - [json-abi] Clean up utils ([#794](https://github.com/alloy-rs/core/issues/794))
 

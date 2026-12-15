@@ -5,6 +5,108 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0](https://github.com/alloy-rs/core/releases/tag/v1.8.0) - 2026-12-15
+
+### Bug Fixes
+
+- [primitives] Make Uint flatten impls sound ([#1300](https://github.com/alloy-rs/core/issues/1300))
+- [primitives] Reject extra FixedBytes elements ([#1299](https://github.com/alloy-rs/core/issues/1299))
+- [json-abi] Preserve named tuple components in signature roundtrips ([#1281](https://github.com/alloy-rs/core/issues/1281))
+- [primitives] Reject invalid scalars in compact signatures ([#1280](https://github.com/alloy-rs/core/issues/1280))
+- [primitives] Parse signed zero at the maximum unit ([#1279](https://github.com/alloy-rs/core/issues/1279))
+- [sol-types] Omit padding for empty event topic members ([#1278](https://github.com/alloy-rs/core/issues/1278))
+- [json-abi] Render external function types in Solidity output ([#1277](https://github.com/alloy-rs/core/issues/1277))
+- [primitives] Honor signed decimal formatting width ([#1276](https://github.com/alloy-rs/core/issues/1276))
+- [dyn-abi] Check combined numeric exponents ([#1275](https://github.com/alloy-rs/core/issues/1275))
+- [dyn-abi] Accept zero with large scientific exponents ([#1274](https://github.com/alloy-rs/core/issues/1274))
+- Sort EIP-712 dependencies by type name ([#1273](https://github.com/alloy-rs/core/issues/1273))
+- [primitives] Respect signed width in hex parsing ([#1272](https://github.com/alloy-rs/core/issues/1272))
+- [primitives] Validate signed base conversion range ([#1271](https://github.com/alloy-rs/core/issues/1271))
+- [primitives] Convert narrow signed values to unsigned primitives ([#1270](https://github.com/alloy-rs/core/issues/1270))
+- [primitives] Check signed range when converting negative i128 ([#1269](https://github.com/alloy-rs/core/issues/1269))
+- [dyn-abi] Limit struct metadata copied by EIP-712 coercion ([#1258](https://github.com/alloy-rs/core/issues/1258))
+- [primitives] Cap Bytes seq preallocation ([#1257](https://github.com/alloy-rs/core/issues/1257))
+- [dyn-abi] Charge fixed arrays and tuples against the decoder memory limit ([#1259](https://github.com/alloy-rs/core/issues/1259))
+- [dyn-abi] Reject malformed EIP-712 encodeType strings ([#1250](https://github.com/alloy-rs/core/issues/1250))
+- Sign-extend intN[] and right-pad bytesN[] in packed encoding ([#1215](https://github.com/alloy-rs/core/issues/1215))
+- [ci] Buffer the action update cooldown ([#1217](https://github.com/alloy-rs/core/issues/1217))
+- [dyn-abi] Error on tuple values in EIP-712 encoding ([#1206](https://github.com/alloy-rs/core/issues/1206))
+- [dyn-abi] Don't panic on invalid EIP-712 struct names ([#1202](https://github.com/alloy-rs/core/issues/1202))
+- [dyn-abi] Require EIP-712 property names to be identifiers ([#1203](https://github.com/alloy-rs/core/issues/1203))
+- [dyn-abi] Avoid quadratic EIP-712 type traversal ([#1200](https://github.com/alloy-rs/core/issues/1200))
+- [ci] Reuse the shared deny workflow
+- [dyn-abi] Bound EIP-712 type expansion ([#1190](https://github.com/alloy-rs/core/issues/1190))
+- [dyn-abi] Bound EIP-712 type traversal depth ([#1189](https://github.com/alloy-rs/core/issues/1189))
+- [sol-macro] Reject ambiguous event interface decoding ([#1191](https://github.com/alloy-rs/core/issues/1191))
+- [sol-type-parser] Bound combined array and tuple nesting ([#1188](https://github.com/alloy-rs/core/issues/1188))
+- [dyn-abi] Reject out-of-range negative signed integer coercions ([#1144](https://github.com/alloy-rs/core/issues/1144))
+
+### Dependencies
+
+- Bump the "weekly-dependencies" group with 1 update across multiple ecosystems ([#1304](https://github.com/alloy-rs/core/issues/1304))
+- Bump the "weekly-dependencies" group with 1 update across multiple ecosystems ([#1289](https://github.com/alloy-rs/core/issues/1289))
+- [deps] Bump syn to 3.0 ([#1295](https://github.com/alloy-rs/core/issues/1295))
+- [deps] Bump url to 2.5.9 ([#1298](https://github.com/alloy-rs/core/issues/1298))
+- Bump cargo-update-pr to fix the weekly cargo update ([#1296](https://github.com/alloy-rs/core/issues/1296))
+- Bump the "weekly-dependencies" group with 1 update across multiple ecosystems ([#1256](https://github.com/alloy-rs/core/issues/1256))
+- [sol-macro] Hash signatures with tiny-keccak ([#1233](https://github.com/alloy-rs/core/issues/1233))
+- Commit Cargo.lock and add Cargo Dependabot updates ([#1242](https://github.com/alloy-rs/core/issues/1242))
+- Bump gh-actions to d5402286 ([#1208](https://github.com/alloy-rs/core/issues/1208))
+- [deps] Bump dtolnay/rust-toolchain from 6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 to 02cb101ec7c40f2c49e1d9714d64511d8e1b74de in the ci-weekly group ([#1195](https://github.com/alloy-rs/core/issues/1195))
+
+### Documentation
+
+- [sol-types] Document what the validate decoders check ([#1252](https://github.com/alloy-rs/core/issues/1252))
+
+### Features
+
+- [primitives] Replace alloy_fixed_hash cfg with fixed-hash feature ([#1314](https://github.com/alloy-rs/core/issues/1314))
+- [primitives] Implement BufMut for Keccak256 ([#1291](https://github.com/alloy-rs/core/issues/1291))
+- [primitives] Add alloy_fixed_hash cfg for deterministic map hashing ([#1253](https://github.com/alloy-rs/core/issues/1253))
+- [sol-macro] Emit internalType in #[sol(abi)] ABIs ([#1244](https://github.com/alloy-rs/core/issues/1244))
+- [dyn-abi] Decode inputs with config ([#1221](https://github.com/alloy-rs/core/issues/1221))
+- [dyn-abi] Validate decoded scalar words ([#1220](https://github.com/alloy-rs/core/issues/1220))
+
+### Miscellaneous Tasks
+
+- [primitives] Drop paste dependency ([#1297](https://github.com/alloy-rs/core/issues/1297))
+- [ci] Enable automatic Cyclops PR review ([#1222](https://github.com/alloy-rs/core/issues/1222))
+- Allow Git dependency sources ([#1218](https://github.com/alloy-rs/core/issues/1218))
+- [ci] Update gh-actions to latest revision ([#1212](https://github.com/alloy-rs/core/issues/1212))
+- [ci] Use vendored dtolnay/rust-toolchain ([#1210](https://github.com/alloy-rs/core/issues/1210))
+- [ci] Migrate deny to gh-actions ([#1207](https://github.com/alloy-rs/core/issues/1207))
+- Update gh-actions and deny workflow pins ([#1205](https://github.com/alloy-rs/core/issues/1205))
+- Update gh-actions to ee2960a6 ([#1204](https://github.com/alloy-rs/core/issues/1204))
+- [ci] Scan GitHub Actions workflows ([#1199](https://github.com/alloy-rs/core/issues/1199))
+- [ci] Update gh-actions pins ([#1198](https://github.com/alloy-rs/core/issues/1198))
+- [ci] Route package installs through Aegis ([#1194](https://github.com/alloy-rs/core/issues/1194))
+- Update CODEOWNERS ([#1192](https://github.com/alloy-rs/core/issues/1192))
+
+### Other
+
+- Publish crates with trusted publishing ([#1292](https://github.com/alloy-rs/core/issues/1292))
+- Replace Cargo Dependabot with a weekly cargo update PR ([#1243](https://github.com/alloy-rs/core/issues/1243))
+
+### Performance
+
+- [sol-macro] Override abi_encode on generated call and error enums ([#1245](https://github.com/alloy-rs/core/issues/1245))
+- [json-abi] Deserialize items without buffering ([#1229](https://github.com/alloy-rs/core/issues/1229))
+- [dyn-abi] Encode values without recomputing sizes ([#1237](https://github.com/alloy-rs/core/issues/1237))
+- [sol-macro] Compute EIP-712 encodeType and typeHash at expansion time ([#1240](https://github.com/alloy-rs/core/issues/1240))
+- [sol-type-parser] Add fast paths to type specifier parsing ([#1239](https://github.com/alloy-rs/core/issues/1239))
+- [dyn-abi] Scan digits over bytes in coerce_str ([#1238](https://github.com/alloy-rs/core/issues/1238))
+- [dyn-abi] Compute each EIP-712 type hash once per hashing call ([#1236](https://github.com/alloy-rs/core/issues/1236))
+- [sol-macro] Avoid cloning structs in size and packed encoding ([#1235](https://github.com/alloy-rs/core/issues/1235))
+- [sol-types] Tokenize calls once and encode in place ([#1234](https://github.com/alloy-rs/core/issues/1234))
+- [sol-macro] Drop generated trait methods that match the defaults ([#1232](https://github.com/alloy-rs/core/issues/1232))
+- [sol-types] Build decoder errors lazily ([#1225](https://github.com/alloy-rs/core/issues/1225))
+- [sol-types] Compute head offsets locally when encoding ([#1231](https://github.com/alloy-rs/core/issues/1231))
+- [sol-macro] Inline generated IntoLogData methods ([#1227](https://github.com/alloy-rs/core/issues/1227))
+- [primitives] Deserialize human-readable `Log` without `serde(flatten)` ([#1228](https://github.com/alloy-rs/core/issues/1228))
+- [sol-types] Speed up EIP-712 hashing of arrays and bytes ([#1230](https://github.com/alloy-rs/core/issues/1230))
+- [dyn-abi] Decode directly into DynSolValue ([#1241](https://github.com/alloy-rs/core/issues/1241))
+- [sol-macro] Emit compact static data for #[sol(abi)] ([#1223](https://github.com/alloy-rs/core/issues/1223))
+
 ## [1.7.3](https://github.com/alloy-rs/core/releases/tag/v1.7.3) - 2026-09-10
 
 ### Bug Fixes
@@ -15,6 +117,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Features
 
 - [sol-types] Add validation that allows trailing bytes ([#1186](https://github.com/alloy-rs/core/issues/1186))
+
+### Miscellaneous Tasks
+
+- Release 1.7.3
 
 ## [1.7.2](https://github.com/alloy-rs/core/releases/tag/v1.7.2) - 2026-09-03
 
@@ -741,42 +847,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Bug Fixes
 
 - [sol-macro] Expand all getter return types ([#812](https://github.com/alloy-rs/core/issues/812))
+- `Sealed::hash` serde ([#805](https://github.com/alloy-rs/core/issues/805))
+- [serde] Add alias `v` for `yParity` ([#801](https://github.com/alloy-rs/core/issues/801))
 
 ### Dependencies
 
 - Remove cron schedule for deps.yml ([#808](https://github.com/alloy-rs/core/issues/808))
-
-### Features
-
-- Expose `returns` field for `DynSolCall` type ([#809](https://github.com/alloy-rs/core/issues/809))
-
-### Miscellaneous Tasks
-
-- Release 0.8.13 ([#813](https://github.com/alloy-rs/core/issues/813))
-
-### Other
-
-- Make Signature::new a const fn ([#810](https://github.com/alloy-rs/core/issues/810))
-
-## [0.8.12](https://github.com/alloy-rs/core/releases/tag/v0.8.12) - 2024-11-12
-
-### Bug Fixes
-
-- `Sealed::hash` serde ([#805](https://github.com/alloy-rs/core/issues/805))
-
-### Features
-
-- Add `AsRef` impl and `hash` method to `Sealed` ([#804](https://github.com/alloy-rs/core/issues/804))
-
-### Miscellaneous Tasks
-
-- Release 0.8.12 ([#806](https://github.com/alloy-rs/core/issues/806))
-
-## [0.8.11](https://github.com/alloy-rs/core/releases/tag/v0.8.11) - 2024-11-05
-
-### Bug Fixes
-
-- [serde] Add alias `v` for `yParity` ([#801](https://github.com/alloy-rs/core/issues/801))
 
 ### Documentation
 
@@ -784,17 +860,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Features
 
+- Expose `returns` field for `DynSolCall` type ([#809](https://github.com/alloy-rs/core/issues/809))
+- Add `AsRef` impl and `hash` method to `Sealed` ([#804](https://github.com/alloy-rs/core/issues/804))
 - [json-abi] Add `AbiItem::json_type` ([#797](https://github.com/alloy-rs/core/issues/797))
 - Add has_eip155_value convenience function to signature ([#791](https://github.com/alloy-rs/core/issues/791))
 
 ### Miscellaneous Tasks
 
+- Release 0.8.13 ([#813](https://github.com/alloy-rs/core/issues/813))
+- Release 0.8.12 ([#806](https://github.com/alloy-rs/core/issues/806))
 - Release 0.8.11 ([#803](https://github.com/alloy-rs/core/issues/803))
 - [json-abi] Clean up utils ([#794](https://github.com/alloy-rs/core/issues/794))
 - [meta] Update SECURITY.md ([#793](https://github.com/alloy-rs/core/issues/793))
 
 ### Other
 
+- Make Signature::new a const fn ([#810](https://github.com/alloy-rs/core/issues/810))
 - Revert "chore: replace Signature with PrimitiveSignature" ([#800](https://github.com/alloy-rs/core/issues/800))
 - Add success job ([#795](https://github.com/alloy-rs/core/issues/795))
 

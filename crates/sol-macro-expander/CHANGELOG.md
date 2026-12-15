@@ -5,6 +5,35 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0](https://github.com/alloy-rs/core/releases/tag/v1.8.0) - 2026-12-15
+
+### Bug Fixes
+
+- [sol-macro] Reject ambiguous event interface decoding ([#1191](https://github.com/alloy-rs/core/issues/1191))
+
+### Dependencies
+
+- [sol-macro] Hash signatures with tiny-keccak ([#1233](https://github.com/alloy-rs/core/issues/1233))
+
+### Features
+
+- [sol-macro] Emit internalType in #[sol(abi)] ABIs ([#1244](https://github.com/alloy-rs/core/issues/1244))
+
+### Performance
+
+- [sol-macro] Override abi_encode on generated call and error enums ([#1245](https://github.com/alloy-rs/core/issues/1245))
+- [sol-macro] Compute EIP-712 encodeType and typeHash at expansion time ([#1240](https://github.com/alloy-rs/core/issues/1240))
+- [sol-macro] Avoid cloning structs in size and packed encoding ([#1235](https://github.com/alloy-rs/core/issues/1235))
+- [sol-macro] Drop generated trait methods that match the defaults ([#1232](https://github.com/alloy-rs/core/issues/1232))
+- [sol-macro] Inline generated IntoLogData methods ([#1227](https://github.com/alloy-rs/core/issues/1227))
+- [sol-macro] Emit compact static data for #[sol(abi)] ([#1223](https://github.com/alloy-rs/core/issues/1223))
+
+## [1.7.3](https://github.com/alloy-rs/core/releases/tag/v1.7.3) - 2026-09-10
+
+### Miscellaneous Tasks
+
+- Release 1.7.3
+
 ## [1.7.2](https://github.com/alloy-rs/core/releases/tag/v1.7.2) - 2026-09-03
 
 ### Features
@@ -342,17 +371,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Miscellaneous Tasks
 
 - Release 0.8.13 ([#813](https://github.com/alloy-rs/core/issues/813))
-
-## [0.8.12](https://github.com/alloy-rs/core/releases/tag/v0.8.12) - 2024-11-12
-
-### Miscellaneous Tasks
-
 - Release 0.8.12 ([#806](https://github.com/alloy-rs/core/issues/806))
-
-## [0.8.11](https://github.com/alloy-rs/core/releases/tag/v0.8.11) - 2024-11-05
-
-### Miscellaneous Tasks
-
 - Release 0.8.11 ([#803](https://github.com/alloy-rs/core/issues/803))
 
 ## [0.8.10](https://github.com/alloy-rs/core/releases/tag/v0.8.10) - 2024-10-28
