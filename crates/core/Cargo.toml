@@ -67,7 +67,7 @@ map = ["alloy-primitives/map"]
 map-hashbrown = ["alloy-primitives/map-hashbrown"]
 map-indexmap = ["alloy-primitives/map-indexmap"]
 map-foldhash = ["alloy-primitives/map-foldhash"]
-fixed-hash = ["alloy-primitives/fixed-hash"]
+map-fixed-hash = ["alloy-primitives/map-fixed-hash"]
 map-rapidhash = ["alloy-primitives/map-rapidhash"]
 map-fxhash = ["alloy-primitives/map-fxhash"]
 
