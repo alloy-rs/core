@@ -70,8 +70,6 @@ map-foldhash = ["alloy-primitives/map-foldhash"]
 map-fixed-hash = ["alloy-primitives/map-fixed-hash"]
 map-rapidhash = ["alloy-primitives/map-rapidhash"]
 map-fxhash = ["alloy-primitives/map-fxhash"]
-# Compatibility alias for v1.8.0.
-fixed-hash = ["map-fixed-hash"]
 
 getrandom = ["alloy-primitives/getrandom"]
 rand = ["alloy-primitives/rand"]
