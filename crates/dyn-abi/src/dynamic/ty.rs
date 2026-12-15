@@ -767,15 +767,25 @@ impl DynSolType {
     fn word_value(&self, word: Word) -> DynSolValue {
         match self {
             Self::Bool => DynSolValue::Bool(sol_data::Bool::detokenize(word.into())),
-            // cheating here, but it's ok
             Self::Int(size) => {
+                let mut word = word;
+                let bytes = (*size / 8).min(Word::len_bytes());
+                if bytes > 0 {
+                    let sign = word[Word::len_bytes() - bytes] & 0x80 != 0;
+                    word[..Word::len_bytes() - bytes].fill(if sign { 0xff } else { 0 });
+                }
                 DynSolValue::Int(sol_data::Int::<256>::detokenize(word.into()), *size)
             }
             Self::Uint(size) => {
+                let mut word = word;
+                let bytes = (*size / 8).min(Word::len_bytes());
+                word[..Word::len_bytes() - bytes].fill(0);
                 DynSolValue::Uint(sol_data::Uint::<256>::detokenize(word.into()), *size)
             }
             Self::FixedBytes(size) => {
-                DynSolValue::FixedBytes(sol_data::FixedBytes::<32>::detokenize(word.into()), *size)
+                let mut word = word;
+                word[(*size).min(Word::len_bytes())..].fill(0);
+                DynSolValue::FixedBytes(word, *size)
             }
             Self::Address => DynSolValue::Address(sol_data::Address::detokenize(word.into())),
             Self::Function => DynSolValue::Function(sol_data::Function::detokenize(word.into())),
@@ -903,7 +913,7 @@ impl<'d, 't> Validation<'d, 't> {
 mod tests {
     use super::*;
     use alloc::string::ToString;
-    use alloy_primitives::{Address, U256, hex};
+    use alloy_primitives::{Address, I256, U256, hex};
     use alloy_sol_types::abi::AbiDecoderConfig;
 
     fn pad_usize(value: usize) -> Word {
@@ -964,6 +974,32 @@ mod tests {
         let value = DynSolValue::Tuple(vec![DynSolValue::Uint(U256::ZERO, 256)]);
 
         assert!(!ty.matches(&value));
+    }
+
+    #[test]
+    fn word_value_cleans_dirty_bits() {
+        // uint8 with dirty high bytes; the low byte is 0x95 (149).
+        let data = hex!("0000000000000000000000000000000082000000000000000000000000000095");
+        assert_eq!(
+            DynSolType::Uint(8).abi_decode(&data).unwrap(),
+            DynSolValue::Uint(U256::from(149), 8)
+        );
+
+        // int8 with a dirty high byte; the low byte is 0x80 (-128).
+        let data = hex!("0000000000000000000000000000000000000000000000000000000000000080");
+        assert_eq!(
+            DynSolType::Int(8).abi_decode(&data).unwrap(),
+            DynSolValue::Int(I256::try_from(-128i128).unwrap(), 8)
+        );
+
+        // bytes1 with dirty trailing bytes; the first byte is 0x95.
+        let data = hex!("95000000000000000000000000000000000000000000000000000000000000ff");
+        let expected =
+            Word::from(hex!("9500000000000000000000000000000000000000000000000000000000000000"));
+        assert_eq!(
+            DynSolType::FixedBytes(1).abi_decode(&data).unwrap(),
+            DynSolValue::FixedBytes(expected, 1)
+        );
     }
 
     // also tests the type name parser
