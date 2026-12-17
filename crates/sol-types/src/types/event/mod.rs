@@ -98,7 +98,9 @@ pub trait SolEvent: Sized {
             return size;
         }
 
-        self.tokenize_body().total_words() * Word::len_bytes()
+        // `total_words` includes the first dynamic offset which we ignore.
+        let offset = <<Self::DataTuple<'_> as SolType>::Token<'_> as Token>::DYNAMIC as usize * 32;
+        (self.tokenize_body().total_words() * Word::len_bytes()).saturating_sub(offset)
     }
 
     /// ABI-encode the dynamic data of this event into the given buffer.
