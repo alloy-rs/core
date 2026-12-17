@@ -285,10 +285,61 @@ fn encode_appends_to_buffer() {
     let event = V { i: U256::from(1), b: vec![7; 40].into() };
     let data = <(alloy_sol_types::sol_data::Bytes,)>::abi_encode_sequence(&(event.b.clone(),));
     assert_eq!(event.encode_data(), data);
+    assert_eq!(data.len(), event.abi_encoded_size());
     let mut out = vec![0xaa; 5];
     event.encode_data_to(&mut out);
     assert_eq!(out[..5], [0xaa; 5]);
     assert_eq!(out[5..], data);
+}
+
+#[test]
+fn event_abi_encoded_size() {
+    sol! {
+        struct Inner {
+            string name;
+            bytes data;
+        }
+
+        event Empty(uint256 indexed i);
+        event Static(uint256 indexed i, uint256 a, address b);
+        event DynBytes(uint256 indexed i, bytes b);
+        event Mixed(address indexed from, uint256 a, string s, address[] addrs);
+        event Nested(uint256 indexed id, Inner inner);
+        event Anon(bytes b) anonymous;
+    }
+
+    let empty = Empty { i: U256::from(1) };
+    assert_eq!(empty.abi_encoded_size(), 0);
+    assert_eq!(empty.abi_encoded_size(), empty.encode_data().len());
+
+    let stat = Static { i: U256::from(1), a: U256::from(2), b: Address::repeat_byte(0x11) };
+    assert_eq!(stat.abi_encoded_size(), 64);
+    assert_eq!(stat.abi_encoded_size(), stat.encode_data().len());
+
+    let empty_bytes = DynBytes { i: U256::from(1), b: Default::default() };
+    assert_eq!(empty_bytes.abi_encoded_size(), 64);
+    assert_eq!(empty_bytes.abi_encoded_size(), empty_bytes.encode_data().len());
+
+    let dyn_bytes = DynBytes { i: U256::from(1), b: vec![7; 40].into() };
+    assert_eq!(dyn_bytes.abi_encoded_size(), 128);
+    assert_eq!(dyn_bytes.abi_encoded_size(), dyn_bytes.encode_data().len());
+
+    let mixed = Mixed {
+        from: Address::repeat_byte(0x22),
+        a: U256::from(42),
+        s: "hello world".into(),
+        addrs: vec![Address::repeat_byte(1); 3],
+    };
+    assert_eq!(mixed.abi_encoded_size(), mixed.encode_data().len());
+
+    let nested = Nested {
+        id: U256::from(9),
+        inner: Inner { name: "alloy".into(), data: vec![0xab; 33].into() },
+    };
+    assert_eq!(nested.abi_encoded_size(), nested.encode_data().len());
+
+    let anon = Anon { b: vec![1, 2, 3].into() };
+    assert_eq!(anon.abi_encoded_size(), anon.encode_data().len());
 }
 
 #[test]
