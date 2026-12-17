@@ -47,9 +47,10 @@ pub fn check_recursion<'a, O>(
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct RecursionCheck {
     current: usize,
-    /// Whether tuple members may be followed by a name, as in `tuple(address who, uint256
-    /// amount)`. Set while parsing a parameter, so bare type strings stay strict.
-    component_names: bool,
+    /// Whether a parameter's type is being parsed. There, tuple members may be followed by a
+    /// name, as in `tuple(address who, uint256 amount)`, and `address` may be followed by
+    /// `payable`. Bare type strings, such as JSON ABI `type` fields, stay strict.
+    in_parameter: bool,
 }
 
 pub(crate) const LIMIT: usize = 80;
@@ -76,14 +77,14 @@ impl RecursionCheck {
         self.current -= 1;
     }
 
-    /// Sets whether tuple members may be named, returning the previous value.
-    pub(crate) const fn set_component_names(&mut self, allowed: bool) -> bool {
-        let previous = self.component_names;
-        self.component_names = allowed;
+    /// Sets whether a parameter's type is being parsed, returning the previous value.
+    pub(crate) const fn set_in_parameter(&mut self, in_parameter: bool) -> bool {
+        let previous = self.in_parameter;
+        self.in_parameter = in_parameter;
         previous
     }
 
-    pub(crate) const fn component_names(&self) -> bool {
-        self.component_names
+    pub(crate) const fn in_parameter(&self) -> bool {
+        self.in_parameter
     }
 }

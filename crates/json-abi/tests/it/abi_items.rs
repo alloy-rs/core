@@ -271,3 +271,21 @@ fn tuple_components_with_address_payable_keep_their_names() {
     assert_eq!(event.inputs[0].components[0].ty, "address");
     assert_eq!(Event::parse(&event.full_signature()).unwrap(), event);
 }
+
+/// solc writes `address payable` only into `internalType`. A JSON `type` field that contains it is
+/// rejected, as before human-readable signatures accepted it: otherwise the item would keep the
+/// string verbatim and compute a wrong selector.
+#[test]
+fn json_type_rejects_address_payable() {
+    let f = r#"{"type":"function","name":"f","inputs":[{"name":"a","type":"address payable"}],"outputs":[],"stateMutability":"nonpayable"}"#;
+    serde_json::from_str::<Function>(f).unwrap_err();
+
+    let g = r#"{"type":"function","name":"g","inputs":[{"name":"t","type":"tuple","components":[{"name":"","type":"address payable[]"}]}],"outputs":[],"stateMutability":"nonpayable"}"#;
+    serde_json::from_str::<Function>(g).unwrap_err();
+
+    Param::new("a", "address payable", vec![], None).unwrap_err();
+
+    // The human-readable form still accepts it and gives the `address` selector.
+    let f = Function::parse("function f(address payable a)").unwrap();
+    assert_eq!(f.signature(), "f(address)");
+}

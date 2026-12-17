@@ -46,10 +46,11 @@ impl<'a> ParameterSpecifier<'a> {
         trace(
             "ParameterSpecifier",
             spanned(|input: &mut Input<'a>| {
-                // Tuple members of a parameter may be named, as in `Event::full_signature`.
-                let previous = input.state.set_component_names(true);
+                // Tuple members of a parameter may be named, as in `Event::full_signature`, and
+                // `address payable` is accepted as in Solidity source.
+                let previous = input.state.set_in_parameter(true);
                 let ty = TypeSpecifier::parser(input);
-                input.state.set_component_names(previous);
+                input.state.set_in_parameter(previous);
                 let ty = ty?;
                 let mut name = opt_ws_ident(input)?;
 
@@ -190,6 +191,28 @@ mod tests {
 
         ParameterSpecifier::parse("(address who extra) order").unwrap_err();
         ParameterSpecifier::parse("(address 1who) order").unwrap_err();
+    }
+
+    #[test]
+    fn parse_param_with_address_payable() {
+        let param = ParameterSpecifier::parse("address payable to").unwrap();
+        assert_eq!(param.ty.stem.span(), "address");
+        assert_eq!(param.name, Some("to"));
+
+        let param = ParameterSpecifier::parse("address  payable[2][] memory tos").unwrap();
+        assert_eq!(param.ty.stem.span(), "address");
+        assert_eq!(param.ty.sizes, [core::num::NonZeroUsize::new(2), None]);
+        assert_eq!(param.storage, Some(Storage::Memory));
+
+        let param = ParameterSpecifier::parse("(address payable who, uint256) order").unwrap();
+        let TypeStem::Tuple(tuple) = &param.ty.stem else { panic!("not a tuple: {param:?}") };
+        assert_eq!(tuple.types[0].stem.span(), "address");
+
+        // `payable` is a keyword only right after `address`; elsewhere it is a parameter name.
+        let param = ParameterSpecifier::parse("address payablex").unwrap();
+        assert_eq!((param.ty.span(), param.name), ("address", Some("payablex")));
+        let param = ParameterSpecifier::parse("uint256 payable").unwrap();
+        assert_eq!((param.ty.span(), param.name), ("uint256", Some("payable")));
     }
 
     #[test]

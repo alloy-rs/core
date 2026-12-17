@@ -74,7 +74,7 @@ impl<'a> TupleSpecifier<'a> {
     /// A member type, followed by a name that is skipped when the parser allows component names.
     fn parse_member(input: &mut Input<'a>) -> ModalResult<TypeSpecifier<'a>> {
         let ty = TypeSpecifier::parser(input)?;
-        if input.state.component_names() {
+        if input.state.in_parameter() {
             opt_ws_ident(input)?;
             space0(input)?;
         }

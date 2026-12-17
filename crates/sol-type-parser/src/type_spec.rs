@@ -104,8 +104,11 @@ impl<'a> TypeSpecifier<'a> {
             "TypeSpecifier",
             spanned(|input: &mut Input<'a>| {
                 let stem = TypeStem::parser(input)?;
-                if matches!(&stem, TypeStem::Root(root) if root.span() == "address") {
-                    // `address payable` has the same ABI type as `address`.
+                if input.state.in_parameter()
+                    && matches!(&stem, TypeStem::Root(root) if root.span() == "address")
+                {
+                    // In a parameter, `address payable` has the same ABI type as `address`. Bare
+                    // type strings, such as JSON ABI `type` fields, reject it as before.
                     opt(payable_parser).parse_next(input)?;
                 }
                 let sizes = if input.starts_with('[') {
@@ -421,17 +424,11 @@ mod test {
     }
 
     #[test]
-    fn parse_address_payable() {
-        let ty = TypeSpecifier::parse("address payable").unwrap();
-        assert_eq!(ty.stem.span(), "address");
-        assert!(ty.sizes.is_empty());
-
-        let ty = TypeSpecifier::parse("address  payable[2][]").unwrap();
-        assert_eq!(ty.stem.span(), "address");
-        assert_eq!(ty.sizes, vec![NonZeroUsize::new(2), None]);
-
-        TypeSpecifier::parse("address payablex").unwrap_err();
-        TypeSpecifier::parse("uint256 payable").unwrap_err();
-        TypeSpecifier::parse("address payable payable").unwrap_err();
+    fn bare_type_rejects_address_payable() {
+        // Bare type strings, such as JSON ABI `type` fields, never contain `payable`; solc writes
+        // it only into `internalType`. Accepting it here would give a wrong selector.
+        TypeSpecifier::parse("address payable").unwrap_err();
+        TypeSpecifier::parse("address payable[]").unwrap_err();
+        TypeSpecifier::parse("tuple(address payable)").unwrap_err();
     }
 }
