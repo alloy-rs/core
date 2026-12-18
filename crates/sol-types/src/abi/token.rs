@@ -56,6 +56,9 @@ pub trait Token<'de>: Sealed + Sized {
     const DYNAMIC: bool;
 
     /// The minimum number of words required in the containing head.
+    ///
+    /// Must only be `0` for zero-sized tokens. This is enforced at compile time
+    /// where it is relied upon.
     const MINIMUM_WORDS: usize;
 
     /// Decode a token from a decoder.
@@ -431,8 +434,15 @@ impl<'de, T: Token<'de>> Token<'de> for DynSeqToken<T> {
     fn decode_from(dec: &mut Decoder<'de, '_>) -> Result<Self> {
         let mut child = dec.take_indirection()?;
         let len = child.take_offset()?;
+        // Checked at compile time for each `T` this is instantiated with: the
+        // `set_len` below is only sound for zero-sized tokens.
+        const {
+            assert!(
+                T::MINIMUM_WORDS != 0 || core::mem::size_of::<T>() == 0,
+                "tokens with `MINIMUM_WORDS == 0` must be zero-sized"
+            )
+        };
         if T::MINIMUM_WORDS == 0 {
-            debug_assert_eq!(core::mem::size_of::<T>(), 0);
             if child.is_strict() && len != 0 {
                 return Err(crate::Error::ReserMismatch);
             }
@@ -441,8 +451,8 @@ impl<'de, T: Token<'de>> Token<'de> for DynSeqToken<T> {
             #[allow(clippy::uninit_vec)]
             let tokens = {
                 let mut tokens = Vec::new();
-                // SAFETY: `MINIMUM_WORDS == 0` is only implemented for zero-sized
-                // token types. A `Vec` of a zero-sized type has `usize::MAX`
+                // SAFETY: the `const` assertion above guarantees `T` is zero-sized
+                // when `MINIMUM_WORDS == 0`. A `Vec` of a zero-sized type has `usize::MAX`
                 // capacity, so setting its length does not allocate or initialize
                 // memory.
                 unsafe { tokens.set_len(len) };
