@@ -300,30 +300,48 @@ impl ParseUnits {
 
     /// Formats the given number of Wei as the given unit.
     pub fn format_units_with(&self, mut unit: Unit, separator: DecimalSeparator) -> String {
-        // Edge case: If the number is signed and the unit is the largest possible unit, we need to
-        //            subtract 1 from the unit to avoid overflow.
+        // Preserve compatibility with the previous `I256` divisor implementation, which clamped
+        // signed `Unit::MAX` (77) down to 76.
         if self.is_signed() && unit == Unit::MAX {
             unit = Unit::new(Unit::MAX.get() - 1).unwrap();
         }
-        let units = unit.get() as usize;
-        let exp10 = unit.wei();
+        use core::fmt::Write;
 
-        // TODO: `decimals` are formatted twice because U256 does not support alignment
-        // (`:0>width`).
-        match *self {
-            Self::U256(amount) => {
-                let integer = amount / exp10;
-                let decimals = (amount % exp10).to_string();
-                format!("{integer}{}{decimals:0>units$}", separator.separator())
-            }
-            Self::I256(amount) => {
-                let exp10 = I256::from_raw(exp10);
-                let sign = if amount.is_negative() { "-" } else { "" };
-                let integer = (amount / exp10).twos_complement();
-                let decimals = ((amount % exp10).twos_complement()).to_string();
-                format!("{sign}{integer}{}{decimals:0>units$}", separator.separator())
+        // A 256-bit magnitude occupies at most 78 decimal digits.
+        struct Digits {
+            bytes: [u8; 78],
+            len: usize,
+        }
+        impl fmt::Write for Digits {
+            fn write_str(&mut self, s: &str) -> fmt::Result {
+                let end = self.len + s.len();
+                self.bytes[self.len..end].copy_from_slice(s.as_bytes());
+                self.len = end;
+                Ok(())
             }
         }
+
+        let units = usize::from(unit.get());
+        let (negative, magnitude) = match *self {
+            Self::U256(n) => (false, n),
+            Self::I256(n) => (n.is_negative(), n.unsigned_abs()),
+        };
+        let mut digits = Digits { bytes: [0; 78], len: 0 };
+        write!(digits, "{magnitude}").expect("writing decimal digits is infallible");
+        let digits = core::str::from_utf8(&digits.bytes[..digits.len]).expect("decimal ASCII");
+        let (integer, fraction) = digits.split_at(digits.len().saturating_sub(units));
+        let len = usize::from(negative) + integer.len().max(1) + 1 + units.max(1);
+        let mut out = String::with_capacity(len);
+        if negative {
+            out.push('-');
+        }
+        out.push_str(if integer.is_empty() { "0" } else { integer });
+        out.push(separator.separator());
+        const ZEROS: &str =
+            "00000000000000000000000000000000000000000000000000000000000000000000000000000";
+        out.push_str(&ZEROS[..units.max(1) - fraction.len()]);
+        out.push_str(fraction);
+        out
     }
 
     /// Formats the given number of Wei as the given unit.
@@ -885,5 +903,39 @@ mod tests {
 
         let n: I256 = parse_units("-", 3).unwrap().into();
         assert_eq!(n, I256::ZERO, "empty");
+    }
+
+    #[test]
+    fn format_units_with_edge_cases() {
+        assert_eq!(
+            ParseUnits::U256(U256::ZERO).format_units_with(Unit::WEI, DecimalSeparator::Period),
+            "0.0"
+        );
+        assert_eq!(
+            ParseUnits::I256(I256::MINUS_ONE).format_units_with(Unit::WEI, DecimalSeparator::Comma),
+            "-1,0"
+        );
+        assert_eq!(
+            ParseUnits::U256(U256::MAX).format_units_with(Unit::WEI, DecimalSeparator::Period),
+            format!("{}.0", U256::MAX)
+        );
+        assert_eq!(
+            ParseUnits::I256(I256::MIN).format_units_with(Unit::WEI, DecimalSeparator::Period),
+            format!("{}.0", I256::MIN)
+        );
+        assert_eq!(
+            ParseUnits::I256(I256::MAX).format_units_with(Unit::WEI, DecimalSeparator::Period),
+            format!("{}.0", I256::MAX)
+        );
+        assert_eq!(
+            ParseUnits::I256(I256::MINUS_ONE)
+                .format_units_with(Unit::new(3).unwrap(), DecimalSeparator::Comma),
+            "-0,001"
+        );
+        assert_eq!(
+            ParseUnits::U256(U256::from(1u64))
+                .format_units_with(Unit::MAX, DecimalSeparator::Period),
+            format!("0.{}1", "0".repeat(76))
+        );
     }
 }
