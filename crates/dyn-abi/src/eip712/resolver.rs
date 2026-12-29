@@ -655,6 +655,12 @@ impl Resolver {
         self.nodes.contains_key(name)
     }
 
+    /// Returns the stored definition of `name`, without traversing dependencies.
+    #[inline]
+    pub(crate) fn type_def(&self, name: &str) -> Option<&TypeDef> {
+        self.nodes.get(name)
+    }
+
     /// Returns those types which do not depend on any other nodes in the resolver graph.
     ///
     /// A type that only refers to itself (e.g. `Node(uint256 value, Node[]
