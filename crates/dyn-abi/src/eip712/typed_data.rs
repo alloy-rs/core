@@ -202,6 +202,77 @@ impl TypedData {
         self.resolver.encode_type(&self.primary_type)
     }
 
+    /// `hashStruct` of the domain.
+    ///
+    /// When `types` contains `EIP712Domain`, the declared field list and order are used. The root
+    /// definition is read directly, so unrelated `types` entries cannot change the domain hash.
+    /// Only the five standard [`Eip712Domain`] fields are supported, each with its exact type
+    /// spelling: `name` and `version` as `string`, `chainId` as `uint256`, `verifyingContract` as
+    /// `address`, and `salt` as `bytes32`. Any other name or type, or a duplicate field, is an
+    /// error.
+    ///
+    /// This is [`Eip712Domain::separator`] when `types.EIP712Domain` is omitted, when the
+    /// declaration matches the canonical fields inferred from the populated [`Eip712Domain`]
+    /// values, or when a declared standard field has no value.
+    ///
+    /// `from_struct` fixes the domain declaration at construction. Changes to declared values are
+    /// hashed. Additional fields are ignored while all declared fields remain present. If a
+    /// declared field is removed, hashing falls back to the populated domain fields.
+    pub fn domain_separator(&self) -> Result<B256> {
+        let Some(declared) = self.resolver.type_def(Eip712Domain::NAME) else {
+            return Ok(self.domain.separator());
+        };
+
+        // Compare the declared struct itself. Dependency traversal is unnecessary: domain fields
+        // are the standard Eip712Domain set, and unused entries such as `"string": []` must not
+        // affect the digest.
+        let encode_type = declared.eip712_encode_type();
+        if encode_type == self.domain.encode_type() {
+            return Ok(self.domain.separator());
+        }
+
+        let domain = &self.domain;
+        let mut seen = [false; 5];
+        let mut words: Vec<B256> = Vec::with_capacity(declared.props().len());
+        for prop in declared.props() {
+            let (i, word) = match (prop.name(), prop.type_name()) {
+                ("name", "string") => (0, domain.name.as_deref().map(|s| keccak256(s.as_bytes()))),
+                ("version", "string") => {
+                    (1, domain.version.as_deref().map(|s| keccak256(s.as_bytes())))
+                }
+                ("chainId", "uint256") => (2, domain.chain_id.map(B256::from)),
+                ("verifyingContract", "address") => {
+                    (3, domain.verifying_contract.map(|addr| addr.into_word()))
+                }
+                ("salt", "bytes32") => (4, domain.salt),
+                _ => {
+                    return Err(crate::Error::custom(alloc::format!(
+                        "unsupported EIP-712 domain field `{} {}`",
+                        prop.type_name(),
+                        prop.name()
+                    )));
+                }
+            };
+            if core::mem::replace(&mut seen[i], true) {
+                return Err(crate::Error::custom(alloc::format!(
+                    "duplicate EIP-712 domain field `{}`",
+                    prop.name()
+                )));
+            }
+            words.extend(word);
+        }
+        // A declared field with no value keeps the inferred separator.
+        if words.len() != declared.props().len() {
+            return Ok(self.domain.separator());
+        }
+
+        let mut encoded = keccak256(encode_type.as_bytes()).to_vec();
+        for w in &words {
+            encoded.extend_from_slice(w.as_slice());
+        }
+        Ok(keccak256(encoded))
+    }
+
     /// Calculate the [EIP-712 signing hash](https://eips.ethereum.org/EIPS/eip-712#specification-of-the-eth_signtypeddata-json-rpc)
     /// for this value.
     /// Note that this does not **sign** the hash, only calculates it.
@@ -209,13 +280,15 @@ impl TypedData {
     /// This is the hash of the magic bytes 0x1901 concatenated with the domain
     /// separator and the `hashStruct` result:
     /// `keccak256("\x19\x01" ‖ domainSeparator ‖ hashStruct(message))`
+    ///
+    /// The domain separator is [`Self::domain_separator`].
     #[doc(alias = "sign_typed_data")]
     #[doc(alias = "hash_typed_data")]
     pub fn eip712_signing_hash(&self) -> Result<B256> {
         let mut buf = [0u8; 66];
         buf[0] = 0x19;
         buf[1] = 0x01;
-        buf[2..34].copy_from_slice(self.domain.separator().as_slice());
+        buf[2..34].copy_from_slice(self.domain_separator()?.as_slice());
 
         // compatibility with <https://github.com/MetaMask/eth-sig-util>
         let len = if self.primary_type != "EIP712Domain" {
@@ -235,7 +308,7 @@ mod tests {
     use super::*;
     use crate::{Error, TypedData};
     use alloc::string::ToString;
-    use alloy_primitives::hex;
+    use alloy_primitives::{U256, hex};
     use alloy_sol_types::sol;
     use serde_json::json;
 
@@ -899,5 +972,232 @@ mod tests {
 
         let err = typed_data.eip712_signing_hash().unwrap_err();
         assert_eq!(err, expected_error);
+    }
+
+    fn typed_data(value: serde_json::Value) -> TypedData {
+        serde_json::from_value(value).unwrap()
+    }
+
+    fn msg_data(mut types: serde_json::Value, domain: serde_json::Value) -> serde_json::Value {
+        types["Msg"] = json!([{ "name": "x", "type": "uint256" }]);
+        json!({
+            "types": types,
+            "primaryType": "Msg",
+            "domain": domain,
+            "message": { "x": 1 }
+        })
+    }
+
+    #[test]
+    fn declared_eip712_domain_hashes() {
+        // Digests from `@metamask/eth-sig-util@11.0.0` V4, except omitted `EIP712Domain` and a
+        // missing declared field, which keep main's inferred separator.
+        let name_chain = json!({ "name": "X", "chainId": 1 });
+        let reordered = json!([
+            { "name": "chainId", "type": "uint256" },
+            { "name": "name", "type": "string" }
+        ]);
+        let canonical = json!([
+            { "name": "name", "type": "string" },
+            { "name": "chainId", "type": "uint256" }
+        ]);
+        let cases = [
+            (
+                "reordered",
+                msg_data(json!({ "EIP712Domain": reordered }), name_chain.clone()),
+                "f725b969b98965d5fe543d92f54669997da4fea2a81101d6b3fb1833ed5c5aeb",
+            ),
+            (
+                "reordered with unused primitive-named type",
+                msg_data(json!({ "EIP712Domain": reordered, "string": [] }), name_chain.clone()),
+                "f725b969b98965d5fe543d92f54669997da4fea2a81101d6b3fb1833ed5c5aeb",
+            ),
+            (
+                "subset",
+                msg_data(
+                    json!({ "EIP712Domain": [{ "name": "name", "type": "string" }] }),
+                    name_chain.clone(),
+                ),
+                "cfd20c3eb9bdaced1f434ee32088c63daff356ec0085ce8b3433308d6ab99903",
+            ),
+            (
+                "canonical",
+                msg_data(json!({ "EIP712Domain": canonical }), name_chain.clone()),
+                "60a24aaf6638a0dd431820f0ae28e53b226c4e4cc5a61ffdf9d7e34d1e7108dd",
+            ),
+            (
+                "omitted type",
+                msg_data(json!({}), name_chain.clone()),
+                "60a24aaf6638a0dd431820f0ae28e53b226c4e4cc5a61ffdf9d7e34d1e7108dd",
+            ),
+            (
+                "missing declared field",
+                msg_data(
+                    json!({
+                        "EIP712Domain": [
+                            { "name": "name", "type": "string" },
+                            { "name": "salt", "type": "bytes32" }
+                        ]
+                    }),
+                    json!({ "name": "X" }),
+                ),
+                "cfd20c3eb9bdaced1f434ee32088c63daff356ec0085ce8b3433308d6ab99903",
+            ),
+            (
+                "five-field reordered",
+                msg_data(
+                    json!({
+                        "EIP712Domain": [
+                            { "name": "salt", "type": "bytes32" },
+                            { "name": "verifyingContract", "type": "address" },
+                            { "name": "chainId", "type": "uint256" },
+                            { "name": "version", "type": "string" },
+                            { "name": "name", "type": "string" }
+                        ]
+                    }),
+                    json!({
+                        "name": "X",
+                        "version": "1",
+                        "chainId": "18446744073709551617",
+                        "verifyingContract": "0xCcCcCcCcCcCcCcCcCcCcCcCcCcCcCcCcCcCcCcCc",
+                        "salt": "0xabababababababababababababababababababababababababababababababab"
+                    }),
+                ),
+                "82c5dfbb298bbf849bb9828a55a1a773a1513e08ab01df22755f15160afb715b",
+            ),
+            (
+                "canonical with unused type referencing missing Foo",
+                msg_data(
+                    json!({
+                        "EIP712Domain": canonical,
+                        "string": [{ "name": "y", "type": "Foo" }]
+                    }),
+                    name_chain.clone(),
+                ),
+                "60a24aaf6638a0dd431820f0ae28e53b226c4e4cc5a61ffdf9d7e34d1e7108dd",
+            ),
+        ];
+
+        let reordered_payload = msg_data(json!({ "EIP712Domain": reordered }), name_chain);
+        for (name, value, expected) in &cases {
+            let hash = typed_data(value.clone()).eip712_signing_hash().unwrap();
+            assert_eq!(hex::encode(&hash[..]), *expected, "{name}");
+        }
+
+        let domain_only = typed_data(json!({
+            "types": { "EIP712Domain": reordered },
+            "primaryType": "EIP712Domain",
+            "domain": { "name": "X", "chainId": 1 },
+            "message": {}
+        }));
+        assert_eq!(
+            hex::encode(domain_only.eip712_signing_hash().unwrap()),
+            "c3eb9bff71f33092d73c437eed5fb8d41d956b2acd4d2f6d369bc03f2fd76b87",
+        );
+
+        let reordered_typed = typed_data(reordered_payload);
+        let hash = reordered_typed.eip712_signing_hash().unwrap();
+        let round_trip: TypedData =
+            serde_json::from_value(serde_json::to_value(&reordered_typed).unwrap()).unwrap();
+        assert_eq!(round_trip.eip712_signing_hash().unwrap(), hash);
+    }
+
+    #[test]
+    fn declared_eip712_domain_errors() {
+        let cases = [
+            (
+                "uint8 chainId",
+                json!({
+                    "EIP712Domain": [
+                        { "name": "name", "type": "string" },
+                        { "name": "chainId", "type": "uint8" }
+                    ]
+                }),
+                json!({ "name": "X", "chainId": 256 }),
+            ),
+            (
+                "unresolved Foo",
+                json!({ "EIP712Domain": [{ "name": "name", "type": "Foo" }] }),
+                json!({ "name": "X" }),
+            ),
+            (
+                "function name",
+                json!({ "EIP712Domain": [{ "name": "name", "type": "function" }] }),
+                json!({ "name": "0x000000000000000000000000000000000000000000000000" }),
+            ),
+            (
+                "enum chainId",
+                json!({ "EIP712Domain": [{ "name": "chainId", "type": "Contract.Enum" }] }),
+                json!({ "chainId": 1 }),
+            ),
+            (
+                "string chainId",
+                json!({ "EIP712Domain": [{ "name": "chainId", "type": "string" }] }),
+                json!({ "chainId": "1" }),
+            ),
+            (
+                "duplicate name",
+                json!({
+                    "EIP712Domain": [
+                        { "name": "name", "type": "string" },
+                        { "name": "name", "type": "string" }
+                    ]
+                }),
+                json!({ "name": "X" }),
+            ),
+            (
+                "uint chainId",
+                json!({ "EIP712Domain": [{ "name": "chainId", "type": "uint" }] }),
+                json!({ "chainId": 1 }),
+            ),
+            (
+                "unknown field",
+                json!({ "EIP712Domain": [{ "name": "nonce", "type": "uint256" }] }),
+                json!({ "name": "X", "chainId": 1 }),
+            ),
+            (
+                "missing field with invalid declaration",
+                json!({
+                    "EIP712Domain": [
+                        { "name": "name", "type": "string" },
+                        { "name": "foo", "type": "string" }
+                    ]
+                }),
+                json!({}),
+            ),
+        ];
+
+        for (label, types, domain) in cases {
+            let hash = typed_data(msg_data(types, domain)).eip712_signing_hash();
+            assert!(hash.is_err(), "{label}");
+        }
+    }
+
+    #[test]
+    fn from_struct_domain() {
+        sol! {
+            #[derive(Serialize, Deserialize)]
+            struct Msg {
+                uint256 x;
+            }
+        }
+
+        let s = Msg { x: U256::from(1) };
+        let domain = Eip712Domain {
+            name: Some("X".into()),
+            chain_id: Some(U256::from(1)),
+            ..Default::default()
+        };
+
+        let mut td = TypedData::from_struct(&s, None);
+        td.domain = domain.clone();
+        // Declared `EIP712Domain()` from `from_struct(..., None)` wins over the later domain.
+        let empty = TypedData::from_struct(&s, None);
+        assert_eq!(td.eip712_signing_hash().unwrap(), empty.eip712_signing_hash().unwrap());
+
+        assert_eq!(
+            TypedData::from_struct(&s, Some(domain.clone())).eip712_signing_hash().unwrap(),
+            SolStruct::eip712_signing_hash(&s, &domain),
+        );
     }
 }
