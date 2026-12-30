@@ -508,9 +508,9 @@ impl Address {
     #[cfg(feature = "k256")]
     #[doc(alias = "from_verifying_key")]
     pub fn from_public_key(pubkey: &k256::ecdsa::VerifyingKey) -> Self {
-        use k256::elliptic_curve::sec1::ToEncodedPoint;
+        use k256::elliptic_curve::sec1::ToSec1Point;
         let affine: &k256::AffinePoint = pubkey.as_ref();
-        let encoded = affine.to_encoded_point(false);
+        let encoded = affine.to_sec1_point(false);
         Self::from_raw_public_key(&encoded.as_bytes()[1..])
     }
 
@@ -855,5 +855,14 @@ mod tests {
         let pubkey_bytes = hex::decode("76698beebe8ee5c74d8cc50ab84ac301ee8f10af6f28d0ffd6adf4d6d3b9b762d46ca56d3dad2ce13213a6f42278dabbb53259f2d92681ea6a0b98197a719be3").unwrap();
 
         assert_eq!(Address::from_raw_public_key(&pubkey_bytes), addr);
+
+        #[cfg(feature = "k256")]
+        {
+            let mut uncompressed = [0u8; 65];
+            uncompressed[0] = 4;
+            uncompressed[1..].copy_from_slice(&pubkey_bytes);
+            let key = k256::ecdsa::VerifyingKey::from_sec1_bytes(&uncompressed).unwrap();
+            assert_eq!(Address::from_public_key(&key), addr);
+        }
     }
 }
