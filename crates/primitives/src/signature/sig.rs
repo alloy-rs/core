@@ -606,6 +606,7 @@ mod tests {
         let hash = b256!("0x5eb4f5a33c621f32a8622d5f943b6b102994dfe4e5aebbefe69bb1b2aa0fc93e");
         let expected = address!("0x0f65fe9276bc9a24ae7083ae28e2660ef72df99e");
         assert_eq!(sig.recover_address_from_prehash(&hash).unwrap(), expected);
+        assert_eq!(Signature::from((sig.to_k256().unwrap(), sig.recid())), sig);
     }
 
     #[test]
