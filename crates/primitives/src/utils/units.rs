@@ -358,7 +358,7 @@ impl ParseUnits {
     #[inline]
     pub const fn is_positive(&self) -> bool {
         match self {
-            Self::U256(_) => true,
+            Self::U256(n) => !n.const_eq(&U256::ZERO),
             Self::I256(n) => n.is_positive(),
         }
     }
@@ -826,6 +826,23 @@ mod tests {
 
         // Signed: `10^76 < I256::MAX < 6 * 10^76`, so `-6 * 10^76` overflows `I256`.
         assert!(parse_units("-6", 76).is_err(), "signed mantissa*10^n overflow must be Err");
+    }
+
+    #[test]
+    fn test_parse_units_sign_of_zero() {
+        // Zero is neither positive nor negative, whichever variant holds it.
+        let zero = parse_units("0", "ether").unwrap();
+        assert!(zero.is_zero());
+        assert!(!zero.is_positive());
+        assert!(!zero.is_negative());
+
+        let negative_zero = parse_units("-0", "ether").unwrap();
+        assert!(negative_zero.is_zero());
+        assert!(!negative_zero.is_positive());
+        assert!(!negative_zero.is_negative());
+
+        assert!(parse_units("1", "ether").unwrap().is_positive());
+        assert!(parse_units("-1", "ether").unwrap().is_negative());
     }
 
     #[test]
