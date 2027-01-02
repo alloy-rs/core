@@ -200,7 +200,7 @@ fn expand_encode_type_fns(
     fields: &ast::Parameters<syn::token::Semi>,
     name: &ast::SolIdent,
 ) -> TokenStream {
-    let fields = substitute_non_structs(cx, fields, &cx.current_namespace);
+    let fields = canonicalize_eip712_fields(cx, fields, &cx.current_namespace);
 
     let root = fields.eip712_signature(name.as_string());
 
@@ -265,25 +265,41 @@ fn expand_encode_type_fns(
 }
 
 /// Replaces UDVTs, enums and contracts, which do not implement `SolStruct`, with their underlying
-/// types, resolving names in `namespace`.
-fn substitute_non_structs(
+/// types, `uint` and `int` with `uint256` and `int256`, and array sizes with their values,
+/// resolving names in `namespace`.
+fn canonicalize_eip712_fields(
     cx: &ExpCtxt<'_>,
     fields: &ast::Parameters<syn::token::Semi>,
     namespace: &Option<SolIdent>,
 ) -> ast::Parameters<syn::token::Semi> {
     let mut fields = fields.clone();
     fields.visit_types_mut(|ty| {
-        let Type::Custom(name) = ty else { return };
-        match cx.try_item_in_namespace(name, namespace).map(|(_, item)| item) {
-            // keep as custom
-            Some(Item::Struct(_)) | None => {}
-            // convert to underlying
-            Some(Item::Contract(_)) => *ty = Type::Address(ty.span(), None),
-            Some(Item::Enum(_)) => *ty = Type::Uint(ty.span(), NonZeroU16::new(8)),
-            Some(Item::Udt(udt)) => *ty = udt.ty.clone(),
-            Some(item) => {
-                proc_macro_error3::abort!(item.span(), "Invalid type in struct field: {:?}", item)
+        if let Type::Custom(name) = ty {
+            match cx.try_item_in_namespace(name, namespace).map(|(_, item)| item) {
+                // keep as custom
+                Some(Item::Struct(_)) | None => {}
+                // convert to underlying
+                Some(Item::Contract(_)) => *ty = Type::Address(ty.span(), None),
+                Some(Item::Enum(_)) => *ty = Type::Uint(ty.span(), NonZeroU16::new(8)),
+                Some(Item::Udt(udt)) => *ty = udt.ty.clone(),
+                Some(item) => {
+                    proc_macro_error3::abort!(
+                        item.span(),
+                        "Invalid type in struct field: {:?}",
+                        item
+                    )
+                }
             }
+        }
+        match ty {
+            Type::Int(_, size @ None) | Type::Uint(_, size @ None) => *size = NonZeroU16::new(256),
+            Type::Array(array) => {
+                if let Some(size) = cx.eval_array_size_in_namespace(array, namespace) {
+                    let size = ast::LitNumber::new_int(&size.to_string(), array.span());
+                    array.size = Some(Box::new(ast::Expr::Lit(ast::Lit::Number(size))));
+                }
+            }
+            _ => {}
         }
     });
     fields
@@ -347,7 +363,7 @@ fn collect_components(
             continue;
         }
 
-        let s_fields = substitute_non_structs(cx, &s.fields, struct_namespace);
+        let s_fields = canonicalize_eip712_fields(cx, &s.fields, struct_namespace);
         components.insert(s_fields.eip712_signature(s.name.as_string()));
         stack.push(key);
         collect_components(cx, &s_fields, struct_namespace, stack, done, components)?;

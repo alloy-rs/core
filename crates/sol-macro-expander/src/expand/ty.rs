@@ -333,8 +333,17 @@ impl ExpCtxt<'_> {
 
     /// Evaluates the size of the given array type.
     pub fn eval_array_size(&self, array: &TypeArray) -> Option<ArraySize> {
+        self.eval_array_size_in_namespace(array, &self.current_namespace)
+    }
+
+    /// Evaluates the size of the given array type, resolving constants in `namespace`.
+    pub fn eval_array_size_in_namespace(
+        &self,
+        array: &TypeArray,
+        namespace: &Option<SolIdent>,
+    ) -> Option<ArraySize> {
         let size = array.size.as_deref()?;
-        ArraySizeEvaluator::new(self).eval(size)
+        ArraySizeEvaluator::new(self, namespace).eval(size)
     }
 }
 
@@ -342,12 +351,13 @@ type ArraySize = usize;
 
 struct ArraySizeEvaluator<'a> {
     cx: &'a ExpCtxt<'a>,
+    namespace: &'a Option<SolIdent>,
     depth: usize,
 }
 
 impl<'a> ArraySizeEvaluator<'a> {
-    fn new(cx: &'a ExpCtxt<'a>) -> Self {
-        Self { cx, depth: 0 }
+    fn new(cx: &'a ExpCtxt<'a>, namespace: &'a Option<SolIdent>) -> Self {
+        Self { cx, namespace, depth: 0 }
     }
 
     fn eval(&mut self, expr: &ast::Expr) -> Option<ArraySize> {
@@ -391,7 +401,7 @@ impl<'a> ArraySizeEvaluator<'a> {
             }
             ast::Expr::Ident(ident) => {
                 let name = ast::sol_path![ident.clone()];
-                let Some(item) = self.cx.try_item(&name) else {
+                let Some((_, item)) = self.cx.try_item_in_namespace(&name, self.namespace) else {
                     eprintln!("{}", std::backtrace::Backtrace::force_capture());
                     eprintln!("{:#?}", self.cx.all_items);
                     return Err(EE::CouldNotResolve.into());
