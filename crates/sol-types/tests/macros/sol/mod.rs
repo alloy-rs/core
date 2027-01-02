@@ -1687,6 +1687,21 @@ fn array_sizes() {
 }
 
 #[test]
+fn array_size_operator_precedence() {
+    sol! {
+        function arithmetic(uint[2 * 3 + 1] a, uint[10 - 4 + 2] b, uint[20 / 2 / 5] c);
+        function pow(uint[2 ** 3 ** 2] a, uint[2 * 3 ** 2] b);
+        function bitwise(uint[1 << 2 + 1] a, uint[7 & 3 + 1] b, uint[1 | 6 ^ 3 & 2] c);
+        function parens(uint[2 * (3 + 1)] a);
+    }
+
+    assert_eq!(arithmeticCall::SIGNATURE, "arithmetic(uint256[7],uint256[8],uint256[2])");
+    assert_eq!(powCall::SIGNATURE, "pow(uint256[512],uint256[18])");
+    assert_eq!(bitwiseCall::SIGNATURE, "bitwise(uint256[8],uint256[4],uint256[5])");
+    assert_eq!(parensCall::SIGNATURE, "parens(uint256[8])");
+}
+
+#[test]
 fn extra_derives() {
     sol! {
         #![sol(extra_derives(std::fmt::Debug))]

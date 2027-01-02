@@ -127,21 +127,7 @@ impl fmt::Debug for Expr {
 
 impl Parse for Expr {
     fn parse(input: ParseStream<'_>) -> Result<Self> {
-        // skip any attributes
-        let _ = input.call(syn::Attribute::parse_outer)?;
-
-        debug!("  > Expr: {:?}", input.to_string());
-        let mut expr = Self::parse_simple(input)?;
-        debug!("  < Expr: {expr:?}");
-        loop {
-            let (new, cont) = Self::parse_nested(expr, input)?;
-            if cont {
-                debug!(" << Expr: {new:?}");
-                expr = new;
-            } else {
-                return Ok(new);
-            }
-        }
+        Self::parse_with_precedence(input, 0)
     }
 }
 
@@ -211,6 +197,31 @@ impl Expr {
         None
     }
 
+    /// Parses an expression, stopping at the first binary or ternary operator that binds less
+    /// tightly than `min_precedence`. See [`BinOp::precedence`].
+    fn parse_with_precedence(input: ParseStream<'_>, min_precedence: u8) -> Result<Self> {
+        // skip any attributes
+        let _ = input.call(syn::Attribute::parse_outer)?;
+
+        debug!("  > Expr: {:?}", input.to_string());
+        let mut expr = Self::parse_simple(input)?;
+        debug!("  < Expr: {expr:?}");
+        loop {
+            let (new, cont) = Self::parse_nested(expr, input, min_precedence)?;
+            if cont {
+                debug!(" << Expr: {new:?}");
+                expr = new;
+            } else {
+                return Ok(new);
+            }
+        }
+    }
+
+    /// Parses the operand of a prefix unary operator, which binds more tightly than any binary one.
+    fn parse_operand(input: ParseStream<'_>) -> Result<Box<Self>> {
+        Self::parse_with_precedence(input, u8::MAX).map(Box::new)
+    }
+
     fn parse_simple(input: ParseStream<'_>) -> Result<Self> {
         let lookahead = input.lookahead1();
         if lookahead.peek(Paren) {
@@ -249,7 +260,11 @@ impl Expr {
     /// Parse an expression that starts with an expression.
     ///
     /// Returns `(ParseResult, continue_parsing)`
-    fn parse_nested(expr: Self, input: ParseStream<'_>) -> Result<(Self, bool)> {
+    fn parse_nested(
+        expr: Self,
+        input: ParseStream<'_>,
+        min_precedence: u8,
+    ) -> Result<(Self, bool)> {
         macro_rules! parse {
             (break) => {
                 Ok((expr, false))
@@ -271,11 +286,12 @@ impl Expr {
         } else if lookahead.peek(Token![.]) {
             parse!(Self::Member)
         } else if lookahead.peek(Token![?]) {
-            parse!(Self::Ternary)
+            if min_precedence > 0 { parse!(break) } else { parse!(Self::Ternary) }
         } else if PostUnOp::peek(input, &lookahead) {
             parse!(Self::Postfix)
         } else if BinOp::peek(input, &lookahead) {
-            parse!(Self::Binary)
+            let op = input.fork().parse::<BinOp>()?;
+            if op.precedence() < min_precedence { parse!(break) } else { parse!(Self::Binary) }
         } else {
             parse!(break)
         }
