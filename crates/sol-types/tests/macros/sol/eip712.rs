@@ -212,3 +212,49 @@ fn encode_type_unescapes_rust_keywords() {
 
     assert_eq!(Order::eip712_encode_type(), "Order(const loop,address fn)const(uint256 ref)");
 }
+
+#[test]
+fn encode_type_uses_canonical_integer_names() {
+    sol! {
+        type Id is uint;
+
+        struct Permit {
+            address owner;
+            uint value;
+            int[] deltas;
+            Id id;
+        }
+    }
+
+    assert_eq!(
+        Permit::eip712_encode_type(),
+        "Permit(address owner,uint256 value,int256[] deltas,uint256 id)"
+    );
+}
+
+#[test]
+fn encode_type_evaluates_array_sizes() {
+    sol! {
+        uint256 constant DEPTH = 3;
+
+        contract Outer {
+            uint256 constant LEN = DEPTH + 2;
+
+            struct Inner {
+                bytes32[LEN] proof;
+            }
+        }
+
+        struct Claim {
+            bytes32[DEPTH] proof;
+            uint8[2 * DEPTH + 1][] nested;
+            Outer.Inner inner;
+        }
+    }
+
+    assert_eq!(
+        Claim::eip712_encode_type(),
+        "Claim(bytes32[3] proof,uint8[7][] nested,Inner inner)Inner(bytes32[5] proof)"
+    );
+    assert_eq!(Claim::eip712_components(), ["Inner(bytes32[5] proof)"]);
+}
